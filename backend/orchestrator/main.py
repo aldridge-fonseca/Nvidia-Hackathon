@@ -22,11 +22,17 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Permissive CORS is intentional for local prototype development.
-# Restrict origins before exposing the service beyond localhost.
+# Browser access is limited to local frontend origins by default.
+# Set CORS_ORIGINS as a comma-separated list for additional trusted origins.
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

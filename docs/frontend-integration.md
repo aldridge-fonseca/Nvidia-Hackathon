@@ -60,4 +60,4 @@ export async function analyze(payload: {
 
 ## CORS
 
-The orchestrator currently enables permissive CORS for local prototype development. Restrict allowed origins before using the backend beyond a local demo.
+The orchestrator allows `http://localhost:3000` and `http://127.0.0.1:3000` by default. Set `CORS_ORIGINS` to a comma-separated list of trusted origins before using the backend beyond a local demo.

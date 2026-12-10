@@ -10,6 +10,7 @@ services:
       - RESPONSE_MODEL=${RESPONSE_MODEL:-nvidia/nemotron-4-340b-instruct}
       - LLM_TEMPERATURE=${LLM_TEMPERATURE:-0.2}
       - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-2000}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       - WEATHER_SERVICE_URL=http://weather:8001
       - MAPS_SERVICE_URL=http://maps:8002
       - NEWS_SERVICE_URL=http://news:8003

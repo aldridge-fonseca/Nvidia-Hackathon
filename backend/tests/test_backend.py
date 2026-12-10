@@ -9,7 +9,7 @@ ORCHESTRATOR_DIR = BACKEND_DIR / "orchestrator"
 sys.path.insert(0, str(ORCHESTRATOR_DIR))
 
 from knowledge import get_procedures  # noqa: E402
-from main import parse_llm_response  # noqa: E402
+from main import app, parse_llm_response  # noqa: E402
 
 
 def load_service(service_name: str):
@@ -46,3 +46,27 @@ def test_weather_fire_fixture_endpoint():
     data = response.json()
     assert data["location"] == "Santa Clara"
     assert data["red_flag_warning"] is True
+
+
+def test_cors_defaults_to_local_frontend_only():
+    client = TestClient(app)
+
+    allowed = client.options(
+        "/analyze",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    rejected = client.options(
+        "/analyze",
+        headers={
+            "Origin": "https://unrelated.example",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert rejected.status_code == 400
+    assert "access-control-allow-origin" not in rejected.headers
