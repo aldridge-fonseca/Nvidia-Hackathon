@@ -1,9 +1,9 @@
 from fastapi import FastAPI, Query
-from typing import Literal, Dict, Any, List
+from typing import Literal, Dict, Any
 from datetime import datetime, timedelta
 import uvicorn
 
-app = FastAPI(title="News MCP Server", version="1.0.0")
+app = FastAPI(title="News Intelligence Service", version="1.0.0")
 
 EmergencyType = Literal["fire", "hurricane", "flood", "none"]
 

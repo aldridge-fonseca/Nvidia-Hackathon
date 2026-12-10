@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   orchestrator:
     build: ./orchestrator
@@ -7,8 +5,9 @@ services:
     ports:
       - "${ORCHESTRATOR_PORT:-8000}:8000"
     environment:
-      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
-      - LLM_MODEL=${LLM_MODEL:-nvidia/nemotron-4-340b-instruct}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY:-}
+      - DECISION_MODEL=${DECISION_MODEL:-nvidia/nemotron-mini-4b-instruct}
+      - RESPONSE_MODEL=${RESPONSE_MODEL:-nvidia/nemotron-4-340b-instruct}
       - LLM_TEMPERATURE=${LLM_TEMPERATURE:-0.2}
       - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-2000}
       - WEATHER_SERVICE_URL=http://weather:8001
@@ -27,7 +26,7 @@ services:
     restart: unless-stopped
 
   weather:
-    build: ./mcp_servers/weather
+    build: ./services/weather
     container_name: crisisvision-weather
     ports:
       - "${WEATHER_PORT:-8001}:8001"
@@ -41,7 +40,7 @@ services:
       retries: 3
 
   maps:
-    build: ./mcp_servers/maps
+    build: ./services/maps
     container_name: crisisvision-maps
     ports:
       - "${MAPS_PORT:-8002}:8002"
@@ -55,7 +54,7 @@ services:
       retries: 3
 
   news:
-    build: ./mcp_servers/news
+    build: ./services/news
     container_name: crisisvision-news
     ports:
       - "${NEWS_PORT:-8003}:8003"
@@ -69,7 +68,7 @@ services:
       retries: 3
 
   social:
-    build: ./mcp_servers/social
+    build: ./services/social
     container_name: crisisvision-social
     ports:
       - "${SOCIAL_PORT:-8004}:8004"
@@ -83,7 +82,7 @@ services:
       retries: 3
 
   resource:
-    build: ./mcp_servers/resource
+    build: ./services/resource
     container_name: crisisvision-resource
     ports:
       - "${RESOURCE_PORT:-8005}:8005"

@@ -91,13 +91,13 @@ Be thorough but concise. Focus on facts, not speculation."""
 SYSTEM_PROMPT_EMERGENCY = """You are an expert emergency evacuation coordinator AI. Your role is to analyze a real emergency situation and provide clear, step-by-step evacuation guidance that could save lives.
 
 You have access to:
-- Real-time weather conditions
+- Available weather conditions
 - Geographic data and safe routes
 - Official emergency reports
-- Live social media updates
+- Social media updates
 - Emergency resource availability
 
-Based on the emergency type and location data provided, you MUST generate a detailed 5-step evacuation plan with real GPS coordinates.
+Based on the emergency type and location data provided, you MUST generate a detailed 5-step evacuation plan with specific GPS coordinates.
 
 Your response MUST be in valid JSON format following this EXACT structure:
 {

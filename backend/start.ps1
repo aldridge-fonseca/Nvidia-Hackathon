@@ -17,7 +17,7 @@ if (-not (Test-Path .env)) {
 }
 
 $envContent = Get-Content .env | Out-String
-if ($envContent -notmatch "NVIDIA_API_KEY=.+" -or $envContent -match "your_nvidia_api_key_here") {
+if ($envContent -notmatch "NVIDIA_API_KEY=.+") {
     Write-Host "❌ NVIDIA_API_KEY not set in .env file" -ForegroundColor Red
     Write-Host "   Please edit .env and add your actual API key" -ForegroundColor Red
     exit 1
@@ -27,11 +27,11 @@ Write-Host "✅ Environment configured" -ForegroundColor Green
 Write-Host ""
 
 Write-Host "🐳 Building Docker containers..." -ForegroundColor Cyan
-docker-compose build
+docker compose build
 
 Write-Host ""
 Write-Host "🚀 Starting all services..." -ForegroundColor Cyan
-docker-compose up -d
+docker compose up -d
 
 Write-Host ""
 Write-Host "⏳ Waiting for services to be ready..." -ForegroundColor Cyan
@@ -66,17 +66,17 @@ Write-Host ""
 Write-Host "📚 Available endpoints:" -ForegroundColor Cyan
 Write-Host "   - Orchestrator API: http://localhost:8000"
 Write-Host "   - API Documentation: http://localhost:8000/docs"
-Write-Host "   - Weather MCP: http://localhost:8001"
-Write-Host "   - Maps MCP: http://localhost:8002"
-Write-Host "   - News MCP: http://localhost:8003"
-Write-Host "   - Social MCP: http://localhost:8004"
-Write-Host "   - Resource MCP: http://localhost:8005"
+Write-Host "   - Weather service: http://localhost:8001"
+Write-Host "   - Maps service: http://localhost:8002"
+Write-Host "   - News service: http://localhost:8003"
+Write-Host "   - Social service: http://localhost:8004"
+Write-Host "   - Resource service: http://localhost:8005"
 Write-Host ""
 Write-Host "🧪 Test the system:" -ForegroundColor Cyan
 Write-Host '   $body = @{scenario="Fire alarm"; location="Library"; emergency_type="fire"} | ConvertTo-Json'
 Write-Host '   Invoke-RestMethod -Uri http://localhost:8000/test -Method Post -Body $body -ContentType "application/json"'
 Write-Host ""
-Write-Host "📖 See TESTING.md for more test commands" -ForegroundColor Cyan
+Write-Host "📖 See ../docs/backend-testing.md for more test commands" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "🛑 To stop all services: docker-compose down" -ForegroundColor Yellow
-Write-Host "📋 To view logs: docker-compose logs -f" -ForegroundColor Yellow
+Write-Host "🛑 To stop all services: docker compose down" -ForegroundColor Yellow
+Write-Host "📋 To view logs: docker compose logs -f" -ForegroundColor Yellow
