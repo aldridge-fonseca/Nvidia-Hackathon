@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, CheckCircle, Cloud, Map, Newspaper, 
-  Users, Phone, Database, Brain, FileText, AlertCircle, Check, Activity,
-  MapPin, Shield, Lightbulb, ChevronRight, User, MessageSquare
+  Users, Phone, Brain, FileText, AlertCircle, Check,
+  MapPin, Shield, Lightbulb, ChevronRight, MessageSquare
 } from 'lucide-react';
 
 // Hardcoded mock data for false alarm scenario
@@ -20,13 +20,13 @@ const MOCK_DATA = {
       { tool: "news", query: "Santa Clara fire incidents" },
       { tool: "social", query: "Santa Clara University emergency" },
       { tool: "resource", query: "Santa Clara emergency resources" },
-      { tool: "nemo_retriever", query: "fire SOP Santa Clara University" }
+      { tool: "knowledge_base", query: "fire SOP Santa Clara University" }
     ]
   },
   
   mcpResults: {
     weather: {
-      source: "OpenWeatherMap API",
+      source: "Simulated weather data",
       location: "Santa Clara University",
       temperature: "72°F (22°C)",
       condition: "Clear skies, excellent visibility",
@@ -45,14 +45,14 @@ const MOCK_DATA = {
       notes: "No unusual traffic patterns or road closures that would indicate an emergency."
     },
     news: {
-      source: "Local News Aggregator",
+      source: "Simulated local news data",
       recentIncidents: [],
       latestUpdate: "No emergency alerts or fire incidents reported in Santa Clara area in the last 24 hours",
       officialStatements: "Santa Clara Fire Department: No active incidents at SCU campus",
       notes: "Checked multiple news sources — no reports of fires or emergencies at or near Santa Clara University."
     },
     social: {
-      source: "Social Media Monitor",
+      source: "Simulated social media data",
       sentiment: "Neutral — typical campus activity",
       trendingTopics: ["#SCUGames", "#StudySession", "#CampusLife"],
       emergencyMentions: 0,
@@ -63,7 +63,7 @@ const MOCK_DATA = {
       ]
     },
     resource: {
-      source: "Campus Emergency Resources",
+      source: "Simulated campus resource data",
       campusSafetyStatus: "Normal operations",
       nearestShelter: "Not activated — no emergency shelters currently open",
       emergencyContacts: {
@@ -72,7 +72,7 @@ const MOCK_DATA = {
       },
       notes: "Campus Safety confirms no active emergency. Student union has a permitted outdoor cooking event today."
     },
-    nemo_retriever: {
+    knowledge_base: {
       source: "Fire SOP Knowledge Base",
       relevantGuidelines: "In case of suspected fire: verify with Campus Safety before taking action. Common false alarms include: cooking smoke, fog machines at events, steam from facilities.",
       verificationSteps: [
@@ -95,9 +95,9 @@ const MOCK_DATA = {
 
 5. Campus Resources [Source: resource]: Campus Safety confirms normal operations. No emergency shelters activated. They note there is a permitted student union outdoor cooking event today, which likely explains the smoke the user observed.
 
-6. SOP Guidance [Source: nemo_retriever]: Fire SOP indicates common false alarms include cooking smoke and event-related smoke. Recommends verifying with Campus Safety before escalation.
+6. SOP Guidance [Source: knowledge_base]: Fire SOP indicates common false alarms include cooking smoke and event-related smoke. Recommends verifying with Campus Safety before escalation.
 
-Conclusion: All six data sources consistently indicate NO EMERGENCY. The smoke observed is from a permitted outdoor cooking event at the student union. People appearing "worried" is likely normal student behavior or unrelated to any emergency. Weather conditions, official statements, and social media all confirm safe, normal campus conditions.`,
+Conclusion: All five mock intelligence services and the local procedure guidance consistently indicate NO EMERGENCY. The smoke observed is from a permitted outdoor cooking event at the student union. People appearing "worried" is likely normal student behavior or unrelated to any emergency. Weather conditions, official statements, and social media all confirm safe, normal campus conditions.`,
   
   finalPlan: `**FALSE ALARM - You're Safe**
 
@@ -139,7 +139,7 @@ The smoke is from a **permitted BBQ event** at the student union. All systems co
     {
       name: 'Social Pulse',
       icon: 'Users',
-      query: 'Monitoring Twitter, Instagram, Reddit for real-time fire or smoke reports from SCU students...',
+      query: 'Simulating Twitter, Instagram, and Reddit fire/smoke report analysis for SCU students...',
       status: 'complete' as const,
       data: 'Students posting about BBQ event at student union - "BBQ is lit! 🔥" - Zero emergency mentions',
     },
@@ -169,10 +169,8 @@ interface MCPStatus {
 
 export default function FalseAlarmScenario() {
   const [stage, setStage] = useState<'input' | 'routing' | 'mcp' | 'evaluation' | 'synthesis' | 'complete'>('input');
-  const [currentMCP, setCurrentMCP] = useState(0);
   const [showThoughtProcess, setShowThoughtProcess] = useState(false);
-  const [userInput, setUserInput] = useState(MOCK_DATA.userQuery);
-  const [detectedThreat, setDetectedThreat] = useState('Low');
+  const userInput = MOCK_DATA.userQuery;
   const [showSafetyOptions, setShowSafetyOptions] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<string | null>(null);
   
@@ -215,7 +213,6 @@ export default function FalseAlarmScenario() {
           ...agent,
           status: i === index ? 'loading' : i < index ? 'complete' : 'pending'
         })));
-        setCurrentMCP(index);
         index++;
       } else {
         clearInterval(interval);
@@ -299,38 +296,18 @@ export default function FalseAlarmScenario() {
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-white">Situation Report</h2>
-                  <p className="text-sm text-gray-400">AI-powered emergency analysis • Real-time assessment</p>
+                  <p className="text-sm text-gray-400">Scripted prototype analysis • Mock data</p>
                 </div>
               </div>
               
-              {/* User Input Area */}
+              {/* Scripted report */}
               <div className="space-y-6 mb-6">
-                {/* Quick Scenarios - Now at Top & Bigger */}
-                <div className="space-y-3">
-                  <label className="text-sm font-semibold text-gray-400 block">Quick scenarios:</label>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <button className="px-5 py-4 bg-green-900/20 border-2 border-green-500/40 rounded-xl text-green-400 hover:bg-green-900/40 hover:border-green-500/60 transition-all font-semibold text-base flex items-center justify-center gap-2 hover:scale-[1.02] transform">
-                      <span className="text-2xl">🔥</span>
-                      <span>Wildfire</span>
-                    </button>
-                    <button className="px-5 py-4 bg-green-900/20 border-2 border-green-500/40 rounded-xl text-green-400 hover:bg-green-900/40 hover:border-green-500/60 transition-all font-semibold text-base flex items-center justify-center gap-2 hover:scale-[1.02] transform">
-                      <span className="text-2xl">🌪️</span>
-                      <span>Hurricane</span>
-                    </button>
-                    <button className="px-5 py-4 bg-green-900/20 border-2 border-green-500/40 rounded-xl text-green-400 hover:bg-green-900/40 hover:border-green-500/60 transition-all font-semibold text-base flex items-center justify-center gap-2 hover:scale-[1.02] transform">
-                      <span className="text-2xl">🌊</span>
-                      <span>Flood Warning</span>
-                    </button>
-                  </div>
-                </div>
-                
                 <div>
-                  <label className="text-sm font-semibold text-gray-400 mb-2 block">What's happening?</label>
+                  <label className="text-sm font-semibold text-gray-400 mb-2 block">Scripted situation report</label>
                   <textarea
                     value={userInput}
-                    onChange={(e) => setUserInput(e.target.value)}
-                    className="w-full bg-black/50 border border-green-500/30 rounded-xl p-4 text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500/50 min-h-[120px] resize-none"
-                    placeholder="Describe the situation you're observing..."
+                    readOnly
+                    className="w-full bg-black/50 border border-green-500/30 rounded-xl p-4 text-gray-200 focus:outline-none min-h-[120px] resize-none"
                   />
                 </div>
               </div>
@@ -347,7 +324,7 @@ export default function FalseAlarmScenario() {
               
               <div className="mt-4 text-center text-xs text-gray-500">
                 <Shield className="w-3 h-3 inline mr-1" />
-                Secure • Confidential • Real-time Analysis
+                Prototype demonstration • Mock data • Not for real emergencies
               </div>
             </div>
           </motion.div>
@@ -393,10 +370,10 @@ export default function FalseAlarmScenario() {
           </motion.div>
         )}
 
-        {/* Stage 3: MCP Execution */}
+        {/* Stage 3: Intelligence Gathering */}
         {(stage === 'mcp' || stage === 'evaluation' || stage === 'synthesis' || stage === 'complete') && (
           <div className="space-y-8">
-            {/* MCP Grid */}
+            {/* Intelligence Service Grid */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {agents.map((agent, idx) => {
                 const Icon = agent.icon;
@@ -443,7 +420,7 @@ export default function FalseAlarmScenario() {
                         className="text-xs pt-3 border-t border-gray-700 space-y-2"
                       >
                         <div className="text-gray-500">
-                          <span className="font-semibold">Query:</span> "{mockAgent.query}"
+                          <span className="font-semibold">Query:</span> &quot;{mockAgent.query}&quot;
                         </div>
                         <div className="text-gray-400 font-medium">
                           ✓ {mockAgent.data}
@@ -673,7 +650,7 @@ export default function FalseAlarmScenario() {
                                 <span className="text-yellow-400 font-bold">4.</span>
                                 <div>
                                   <div className="font-semibold text-white">Trust Your Instincts</div>
-                                  <div className="text-sm text-gray-400">It's always better to be cautious when it comes to your safety</div>
+                                  <div className="text-sm text-gray-400">It&apos;s always better to be cautious when it comes to your safety</div>
                                 </div>
                               </div>
                               
