@@ -1,18 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ArrowLeft, AlertTriangle, Cloud, Map, Newspaper, 
-  Users, Phone, FileText, Activity, Navigation,
+import {
+  ArrowLeft, AlertTriangle, Map, Phone, Activity, Navigation,
   MapPin, Shield, ChevronRight, Zap, ArrowRight, CheckCircle,
-  Flame, Wind, Eye, Route
+  Flame, Route
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 
 // Dynamically import map to avoid SSR issues
-const EmergencyMap = dynamic(() => import('@/app/components/EmergencyMap'), { 
+const EmergencyMap = dynamic(() => import('@/app/components/EmergencyMap'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full flex items-center justify-center bg-gray-800 rounded-lg">
@@ -25,13 +24,13 @@ const EmergencyMap = dynamic(() => import('@/app/components/EmergencyMap'), {
 const EMERGENCY_DATA = {
   llmThought: `[EMERGENCY PROTOCOL ACTIVATED]
 
-I've cross-referenced real-time data from 6 independent sources and detected a critical pattern indicating an active structure fire:
+In this scripted demonstration, the prototype cross-references five mock intelligence services and local procedure guidance and detects a critical pattern indicating an active structure fire:
 
 1. **Fire Progression Analysis**: Wind speed 12mph from west is pushing flames eastward at approximately 15 feet per minute. Your current location (SCU Library) is directly in the projected fire path. Smoke density measurements indicate you have a 5-8 minute safe evacuation window.
 
 2. **Optimal Route Calculation**: Running simultaneous path analysis through campus topology, I've identified that El Camino Real is blocked by emergency responders. The Alviso→Benton→Lafayette corridor provides the fastest route (5.5 min) with lowest smoke exposure (<15% vs 60% on alternate routes).
 
-3. **Real-Time Validation**: 47 social media posts in the last 3 minutes confirm heavy smoke west of library. Emergency services have activated the CRC shelter and are directing all west campus occupants there. 911 dispatch logs show 12 active fire units responding.
+3. **Scripted Validation**: 47 simulated social media posts in the last 3 minutes confirm heavy smoke west of library. Emergency services have activated the CRC shelter and are directing all west campus occupants there. 911 dispatch logs show 12 active fire units responding.
 
 4. **Decision Confidence**: 99.7% confidence this is a REAL EMERGENCY requiring immediate evacuation. All data points converge on the same conclusion. Time is critical - execute evacuation protocol now.
 
@@ -153,7 +152,7 @@ Your safety depends on following this route precisely. I'll guide you step-by-st
       }
     },
   ],
-  
+
   agents: [
     {
       name: 'Weather Monitor',
@@ -172,7 +171,7 @@ Your safety depends on following this route precisely. I'll guide you step-by-st
     },
     {
       name: 'Social Pulse',
-      query: 'Real-time student reports',
+      query: 'Simulated student reports',
       data: '47 emergency posts in 3min - Heavy smoke west of library - Students reporting flames',
     },
     {
@@ -196,7 +195,7 @@ export default function RealEmergencyScenario() {
 
   const startEmergency = () => {
     setStage('analysis');
-    
+
     setTimeout(() => {
       setAnalyzingComplete(true);
       setTimeout(() => {
@@ -217,7 +216,7 @@ export default function RealEmergencyScenario() {
       <div className="border-b-2 border-red-600 bg-red-950/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <Link 
+            <Link
               href="/"
               className="flex items-center gap-2 text-gray-400 hover:text-red-400 transition-colors"
             >
@@ -226,7 +225,7 @@ export default function RealEmergencyScenario() {
             </Link>
             <div className="flex items-center gap-3 animate-pulse">
               <AlertTriangle className="w-6 h-6 text-red-500" />
-              <span className="text-lg font-bold text-red-500">ACTIVE EMERGENCY</span>
+              <span className="text-lg font-bold text-red-500">SCRIPTED EMERGENCY DEMO</span>
             </div>
           </div>
         </div>
@@ -247,14 +246,14 @@ export default function RealEmergencyScenario() {
                   <Flame className="w-10 h-10 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-4xl font-bold text-red-500">EMERGENCY DETECTED</h2>
+                  <h2 className="text-4xl font-bold text-red-500">SCRIPTED EMERGENCY SCENARIO</h2>
                   <p className="text-gray-300 text-lg">Active structure fire near SCU Library</p>
                 </div>
               </div>
 
               <div className="bg-black/40 rounded-2xl p-6 mb-6 border border-red-600/50">
                 <p className="text-white text-xl leading-relaxed">
-                  <strong className="text-red-400">URGENT:</strong> Confirmed structure fire west of SCU Library. 
+                  <strong className="text-red-400">SCENARIO:</strong> Simulated structure fire west of SCU Library.
                   Heavy smoke and active flames reported. Wind conditions pushing fire eastward. Immediate evacuation required.
                 </p>
               </div>
@@ -264,7 +263,7 @@ export default function RealEmergencyScenario() {
                 className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-6 px-8 rounded-2xl transition-all flex items-center justify-center gap-3 text-2xl shadow-2xl shadow-red-600/50 group"
               >
                 <Zap className="w-8 h-8 group-hover:animate-bounce" />
-                Get Evacuation Route NOW
+                Start Evacuation Walkthrough
                 <ChevronRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
               </button>
             </div>
@@ -297,7 +296,7 @@ export default function RealEmergencyScenario() {
                       <AlertTriangle className="w-5 h-5 text-red-500" />
                       <h4 className="font-bold text-white">{agent.name}</h4>
                     </div>
-                    <div className="text-xs text-gray-400 mb-2 italic">Query: "{agent.query}"</div>
+                    <div className="text-xs text-gray-400 mb-2 italic">Query: &quot;{agent.query}&quot;</div>
                     <div className="text-sm text-red-300 bg-red-950/50 rounded-lg p-2 border border-red-600/20">
                       ⚠️ {agent.data}
                     </div>
@@ -320,7 +319,7 @@ export default function RealEmergencyScenario() {
                       <span className="text-red-400">{showLLMThought ? '−' : '+'}</span>
                     </div>
                   </button>
-                  
+
                   <AnimatePresence>
                     {showLLMThought && (
                       <motion.div
@@ -335,7 +334,7 @@ export default function RealEmergencyScenario() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  
+
                   <div className="bg-red-600 rounded-xl p-6 text-center">
                     <AlertTriangle className="w-12 h-12 text-white mx-auto mb-3" />
                     <h3 className="text-2xl font-bold text-white mb-2">EVACUATE IMMEDIATELY</h3>
@@ -386,7 +385,7 @@ export default function RealEmergencyScenario() {
                 const Icon = step.icon;
                 const isActive = idx === currentStep;
                 const isCompleted = idx < currentStep;
-                
+
                 return (
                   <motion.div
                     key={step.number}
@@ -394,8 +393,8 @@ export default function RealEmergencyScenario() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.1 }}
                     className={`rounded-3xl p-6 border-2 transition-all ${
-                      isActive 
-                        ? 'bg-gradient-to-br from-red-900/60 to-gray-900 border-red-600 shadow-2xl shadow-red-600/50' 
+                      isActive
+                        ? 'bg-gradient-to-br from-red-900/60 to-gray-900 border-red-600 shadow-2xl shadow-red-600/50'
                         : isCompleted
                         ? 'bg-gray-900/50 border-green-600/50'
                         : 'bg-gray-900/30 border-gray-700/50'
@@ -441,7 +440,7 @@ export default function RealEmergencyScenario() {
                         <div className="bg-black/50 rounded-xl p-5 mb-4 border border-red-600/30">
                           <h3 className="text-lg font-bold text-white mb-3">Your Current Situation:</h3>
                           <p className="text-gray-300 text-sm leading-relaxed mb-4">{step.description}</p>
-                          
+
                           <div className="space-y-2 mb-4">
                             {step.details.map((detail, dIdx) => (
                               <div key={dIdx} className="flex items-start gap-2">
@@ -450,7 +449,7 @@ export default function RealEmergencyScenario() {
                               </div>
                             ))}
                           </div>
-                          
+
                           <div className="bg-red-950/50 rounded-lg p-4 border border-red-600/50">
                             <div className="flex items-center gap-3">
                               <Navigation className="w-6 h-6 text-red-400" />
@@ -471,9 +470,9 @@ export default function RealEmergencyScenario() {
                                 <Map className="w-5 h-5 text-red-500" />
                                 <span className="font-bold text-white">Interactive Route Map</span>
                               </div>
-                              <span className="text-xs text-gray-400">Real-time GPS tracking</span>
+                              <span className="text-xs text-gray-400">Simulated GPS tracking</span>
                             </div>
-                            
+
                             {/* Map Container */}
                             <div className="relative aspect-video bg-gray-800 rounded-lg border border-red-600/30 overflow-hidden">
                               <EmergencyMap
@@ -484,7 +483,7 @@ export default function RealEmergencyScenario() {
                                 routeCoords={EMERGENCY_DATA.steps.map(s => ({ lat: s.mapData.lat, lng: s.mapData.lng }))}
                                 dangerZone={{ lat: 37.3490, lng: -121.9395, radius: 100 }}
                               />
-                              
+
                               {/* Map Legend - Only show on active step */}
                               <div className="absolute top-4 right-4 bg-gray-900/95 border border-red-600/40 rounded-lg p-4 backdrop-blur-sm z-[1000] shadow-xl max-w-[200px]">
                                 <div className="text-white font-bold text-sm mb-3 flex items-center gap-2">
@@ -530,7 +529,7 @@ export default function RealEmergencyScenario() {
                                   </div>
                                 </div>
                               </div>
-                              
+
                               {/* Route overlay - Only show on active step if not last step */}
                               {step.number < 5 && (
                                 <div className="absolute bottom-4 left-4 bg-red-950/90 border border-red-600 rounded-lg p-3 backdrop-blur-sm z-[1000]">
@@ -541,7 +540,7 @@ export default function RealEmergencyScenario() {
                                 </div>
                               )}
                             </div>
-                            
+
                             {step.number === 2 && (
                               <div className="mt-4 bg-red-950/90 border-2 border-red-600 rounded-lg p-4 text-center">
                                 <div className="font-bold text-red-400 text-lg mb-1">🚫 ROAD BLOCKED</div>
@@ -558,7 +557,7 @@ export default function RealEmergencyScenario() {
                             className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-5 px-8 rounded-2xl transition-all flex items-center justify-center gap-3 text-lg shadow-xl shadow-red-600/50 group"
                           >
                             <CheckCircle className="w-6 h-6" />
-                            <span>I've Completed This Step</span>
+                            <span>I&apos;ve Completed This Step</span>
                             <ChevronRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
                           </button>
                         ) : (

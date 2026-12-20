@@ -2,315 +2,147 @@
 
 [![CI](https://github.com/aldridge-fonseca/Nvidia-Hackathon/actions/workflows/ci.yml/badge.svg)](https://github.com/aldridge-fonseca/Nvidia-Hackathon/actions/workflows/ci.yml)
 
-Multi-agent emergency response system powered by NVIDIA NIM for intelligent crisis management and evacuation coordination.
+CrisisVision is a prototype emergency-response orchestration system. It combines a Next.js demo interface, a FastAPI orchestrator, five mock intelligence services, and NVIDIA NIM chat models to triage a reported situation and generate either a false-alarm assessment or evacuation guidance.
 
-## Overview
+> **Safety notice:** CrisisVision is a demonstration project, not an emergency service. If you are in danger or need urgent help, contact local emergency services immediately.
 
-CrisisVision uses AI agents to analyze emergency situations, determine false alarms from real threats, and provide coordinated evacuation guidance when needed. The system combines weather data, maps, news reports, social media, and emergency resources to make informed decisions.
+![CrisisVision main page](screenshots/01-main-page.png)
 
-## Screenshots
+## Why this project exists
 
-### 1. Main Page
+Emergency information is fragmented across weather, maps, official reports, social signals, and shelter/resource data. CrisisVision explores how a multi-step AI workflow could present that information as a clearer triage and evacuation experience.
 
-![Main Page](screenshots/01-main-page.png)
+The repository was originally built as an NVIDIA hackathon prototype and is now being continued as post-hackathon work. The original submission framing is preserved in [docs/hackathon-submission.md](docs/hackathon-submission.md).
 
-Landing page with scenario selection
+## What it does
 
-### 2-4. False Alarm Scenario
+- Accepts a free-text emergency report and location in the web UI.
+- Queries five local mock intelligence services: weather, maps, news, social, and resources.
+- Uses a smaller NVIDIA NIM model for first-pass emergency/false-alarm triage.
+- Uses a larger NVIDIA NIM model to generate a detailed assessment or evacuation plan.
+- Includes scripted false-alarm and real-emergency walkthroughs with screenshots.
 
-![False Alarm Start](screenshots/02-false-alarm-start.png)
+## How it works
 
-User reports smoke detector - system begins analysis
+![Architecture diagram](screenshots/architecture-diagram.png)
 
-![False Alarm Analysis](screenshots/03-false-alarm-analysis.png)
+1. The Next.js UI sends the report to the FastAPI orchestrator.
+2. The orchestrator queries the weather, maps, news, social, and resource services.
+3. A decision model classifies the situation as an emergency or false alarm.
+4. A response model generates the final JSON response.
+5. The UI renders the assessment or evacuation guidance.
 
-AI agents gather intelligence from multiple sources
+The five intelligence services currently return deterministic mock data. They define the integration shape, but they are not connected to live weather, map, news, social-media, or emergency-resource APIs.
 
-![False Alarm Result](screenshots/04-false-alarm-result.png)
-
-System determines it's a false alarm with evidence and provides reassurance
-
-### 5-7. Real Emergency Scenario
-
-![Emergency Evacuation Step 1](screenshots/05-false-alarm-complete.png)
-
-Active emergency detected - showing evacuation route step 1
-
-![Emergency Analysis](screenshots/06-emergency-analysis.png)
-
-System detects real wildfire threat and analyzes situation
-
-![Emergency Evacuation Complete](screenshots/07-emergency-evacuation.png)
-
-Complete 5-step evacuation plan with GPS coordinates and shelter information
-
-## Architecture
-
-CrisisVision uses a **three-agent AI architecture** powered by NVIDIA NIM:
-
-![CrisisVision Architecture](screenshots/architecture-diagram.png)
-
-Three-stage AI workflow: Tool Selection → Emergency Classification → Response Generation
-
-### Architecture Flow
-
-1️⃣ **User Input** - User reports emergency via Next.js web interface  
-2️⃣ **Agent 1: Tool Selector** - NVIDIA Nemotron Mini selects relevant MCP tools (Weather, Maps, News, Social, Resources)  
-3️⃣ **Data Collection** - Selected tools gather real-time intelligence  
-4️⃣ **Agent 2: Emergency Classifier** - NVIDIA Nemotron Mini analyzes data and classifies: Emergency or False Alarm  
-5️⃣ **Agent 3: Response Generator** - NVIDIA Nemotron Super generates appropriate response:
-
-- **False Alarm Path**: Safe assessment with confidence score and suggested actions
-- **Emergency Path**: 5-step evacuation plan with GPS coordinates and shelter info  
-6️⃣ **Display Results** - User receives clear, actionable guidance
-
-### Architecture Benefits
-
-- **🎯 Smart Tool Selection**: Agent 1 intelligently chooses which data sources to query
-- **⚡ Fast Classification**: Agent 2 quickly triages emergency vs false alarm
-- **🧠 Powerful Response**: Agent 3 generates detailed, context-aware guidance
-- **🔄 Flexible Architecture**: Each agent can be tuned independently
-- **💰 Cost Efficient**: Uses smaller models for triage, large model only for final response
-
-## Features
-
-- **Three-Agent AI Architecture**: Smart tool selection, fast classification, and powerful response generation
-- **Dynamic Text Input**: Users describe any emergency situation in natural language
-- **Intelligent Analysis**: Differentiates false alarms from real emergencies using AI triage
-- **Multi-Agent System**: Weather, maps, news, social media, and resource agents work in parallel
-- **NVIDIA NIM Integration**: Powered by NVIDIA Nemotron Mini and Nemotron Super models
-- **Real-Time Visualization**: See each agent execute and contribute intelligence
-- **Emergency Procedures**: Built-in knowledge base for fire, hurricane, and flood protocols
-- **Evacuation Planning**: GPS coordinates, routes, shelter locations, and resource allocation
-
-## Tech Stack
-
-### Backend
-
-- **Python 3.11** with FastAPI
-- **NVIDIA NIM API** for LLM intelligence
-- **Docker Compose** for containerization
-- **MCP Protocol** for agent communication
-- **Async/await** for parallel processing
-
-### Frontend
-
-- **Next.js 14** with TypeScript
-- **Tailwind CSS** for styling
-- **Framer Motion** for animations
-- **Lucide React** for icons
-
-## Quick Start
+## Quick start
 
 ### Prerequisites
 
 - Docker and Docker Compose
-- Node.js 18+ (for demo UI)
-- NVIDIA NIM API key ([Get one here](https://build.nvidia.com/))
+- Node.js 20+ for local frontend development
+- An NVIDIA NIM API key from [NVIDIA build](https://build.nvidia.com/) for live model calls
 
-### Backend Setup
-
-1. Navigate to backend folder:
+### Backend
 
 ```bash
 cd backend
-```
-
-1. Create `.env` file:
-
-```bash
 cp .env.example .env
+# Edit .env and set NVIDIA_API_KEY
+docker compose build
+docker compose up -d
 ```
 
-1. Add your NVIDIA API key to `.env`:
+The orchestrator runs at <http://localhost:8000>. Interactive API documentation is available at <http://localhost:8000/docs>.
+
+Check the service health:
 
 ```bash
-NVIDIA_API_KEY=your_key_here
+curl http://localhost:8000/health
 ```
 
-1. Start services:
+Test intelligence gathering without calling NVIDIA NIM:
 
 ```bash
-# Windows
-.\start.ps1
-
-# Linux/Mac
-./start.sh
+curl -X POST http://localhost:8000/test \
+  -H "Content-Type: application/json" \
+  -d '{"scenario":"Smoke alarm activated","location":"Santa Clara University","emergency_type":"fire"}'
 ```
 
-Backend runs at `http://localhost:8000`
-
-### Frontend Setup
-
-1. Navigate to demo-ui folder:
+### Frontend
 
 ```bash
 cd demo-ui
-```
-
-1. Install dependencies:
-
-```bash
-npm install
-```
-
-1. Start development server:
-
-```bash
+npm ci
 npm run dev
 ```
 
-Frontend runs at `http://localhost:3000`
+The UI runs at <http://localhost:3000>. By default it calls `http://localhost:8000`; override this with `NEXT_PUBLIC_API_URL` in `demo-ui/.env.local`.
 
-## API Documentation
+Production build:
 
-Once the backend is running, visit:
-
-- **Swagger UI**: <http://localhost:8000/docs>
-- **ReDoc**: <http://localhost:8000/redoc>
-
-### Key Endpoints
-
-POST /analyze
-
-```json
-{
-  "scenario": "fire",
-  "user_input": "I smell smoke in my house",
-  "location": "San Francisco, CA"
-}
+```bash
+cd demo-ui
+npm ci
+npm run lint
+npm run build
 ```
 
-Response
-
-```json
-{
-  "is_real_emergency": false,
-  "confidence": 0.3,
-  "reasoning": "Low risk assessment based on...",
-  "recommendations": ["Check batteries", "Ventilate area"]
-}
-```
-
-POST /evacuate
-
-```json
-{
-  "emergency_type": "fire",
-  "location": "San Francisco, CA",
-  "user_input": "Wildfire approaching neighborhood"
-}
-
-## Project Structure
-
-```text
-Nvidia-Hackathon/
-├── backend/
-│   ├── orchestrator/           # Main coordination service
-│   │   ├── main.py            # FastAPI app
-│   │   ├── prompts.py         # LLM prompt templates
-│   │   └── knowledge.py       # Emergency procedures
-│   ├── mcp_servers/           # Microservices
-│   │   ├── weather/           # Weather intelligence
-│   │   ├── maps/              # Navigation & routing
-│   │   ├── news/              # Official reports
-│   │   ├── social/            # Social media analysis
-│   │   └── resource/          # Emergency resources
-│   ├── docker-compose.yml     # Container orchestration
-│   └── README.md              # Backend documentation
-├── demo-ui/                   # Next.js frontend
-│   ├── app/                   # App router pages
-│   └── components/            # React components
-├── screenshots/               # Application screenshots
-└── README.md                  # This file
-```
-
-## Testing
-
-### Backend Tests
+Backend smoke tests:
 
 ```bash
 cd backend
-
-# Test orchestrator
-curl -X POST http://localhost:8000/analyze \
-  -H "Content-Type: application/json" \
-  -d '{"scenario":"fire","user_input":"smoke detector","location":"SF"}'
-
-# Test individual agents
-curl http://localhost:8001/weather?emergency_type=fire
-curl http://localhost:8002/maps?emergency_type=fire
-curl http://localhost:8003/news?emergency_type=fire
-curl http://localhost:8004/social?emergency_type=fire
-curl http://localhost:8005/resources?emergency_type=fire
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest -q
 ```
 
-### Frontend Tests
+## Project structure
 
-Open <http://localhost:3000> and test both scenarios:
+```text
+Nvidia-Hackathon/
+├── backend/                  # FastAPI orchestrator and mock intelligence services
+│   ├── services/             # Weather, maps, news, social, and resource services
+│   └── orchestrator/         # Main API, prompts, and emergency-procedure knowledge
+├── demo-ui/                  # Next.js demo interface
+├── docs/                     # Hackathon context and technical documentation
+├── screenshots/              # UI and architecture screenshots
+├── .github/workflows/        # CI
+├── LICENSE                   # MIT license
+└── README.md
+```
 
-1. False alarm (smoke detector)
-2. Real emergency (wildfire)
+## Results and current behavior
 
-## Emergency Types Supported
+The repository contains screenshot walkthroughs of two end-to-end demo paths:
 
-- **Fire**: Wildfires, building fires, smoke detection
-- **Hurricane**: Tropical storms, high winds, coastal threats
-- **Flood**: Heavy rainfall, flash floods, river overflow
-- **None**: Default state for general queries
+- a smoke-report false alarm with a reassuring assessment and suggested actions;
+- a wildfire/structure-fire style emergency with a five-step evacuation route and shelter information.
 
-## Configuration
+These walkthroughs demonstrate the intended user experience. They should not be interpreted as validated emergency-response performance, accuracy measurements, or real-world deployment results.
 
-### Environment Variables
+## Limitations
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `NVIDIA_API_KEY` | NVIDIA NIM API key | Yes |
-| `NVIDIA_API_URL` | NIM API endpoint | No (has default) |
-| `NVIDIA_MODEL` | LLM model to use | No (has default) |
-| `LOG_LEVEL` | Logging level | No (default: INFO) |
-
-### Agent Configuration
-
-Each agent can be customized by editing its `server.py` file:
-
-- Mock data for different emergency types
-- Response formats
-- Health check endpoints
-
-## Docker Services
-
-| Service | Port | Description |
-|---------|------|-------------|
-| orchestrator | 8000 | Main coordination API |
-| weather-agent | 8001 | Weather intelligence |
-| maps-agent | 8002 | Navigation & routing |
-| news-agent | 8003 | Official reports |
-| social-agent | 8004 | Social media analysis |
-| resource-agent | 8005 | Emergency resources |
+- Intelligence services use mock data rather than live external APIs.
+- Generated evacuation guidance has not been validated for real-world use.
+- LLM output can be incomplete, incorrect, or invalid JSON.
+- There is no authentication, rate limiting, production observability, or hardened deployment configuration.
+- The project is a prototype and should not be used to make emergency decisions.
 
 ## Documentation
 
-- **README.md** - This file (overview and quick start)
-- **backend/LLM_PROMPTS.md** - Complete prompt documentation
-- **backend/README.md** - Backend setup and API details
-- **backend/IMPLEMENTATION.md** - Technical implementation details
-- **backend/TESTING.md** - Complete testing guide
-- **backend/FRONTEND_INTEGRATION.md** - UI integration guide
+- [Hackathon submission context](docs/hackathon-submission.md)
+- [Backend implementation](docs/backend-implementation.md)
+- [Backend testing guide](docs/backend-testing.md)
+- [Frontend integration](docs/frontend-integration.md)
+- [LLM prompt reference](docs/llm-prompts.md)
+- [Backend README](backend/README.md)
+- [Demo UI README](demo-ui/README.md)
 
-## Production Deployment
+## Contributing
 
-1. Set production environment variables
-2. Build Docker images: `docker-compose build`
-3. Deploy with: `docker-compose up -d`
-4. Configure reverse proxy (nginx)
-5. Enable HTTPS
-6. Set up monitoring and logging
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports are covered in [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT License - See LICENSE file for details
-
-## Acknowledgments
-
-Built with NVIDIA NIM for intelligent emergency response coordination.
+[MIT](LICENSE)

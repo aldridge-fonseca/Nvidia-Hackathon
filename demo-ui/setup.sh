@@ -13,7 +13,7 @@ fi
 
 # Install dependencies
 echo "📦 Installing dependencies..."
-npm install
+npm ci
 
 if [ $? -ne 0 ]; then
     echo "❌ Failed to install dependencies"

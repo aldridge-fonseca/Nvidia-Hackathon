@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Zap, Brain, Shield, Activity, Globe, Sparkles, ArrowRight, Github, Linkedin, ExternalLink, AlertTriangle, CheckCircle, Send, Loader2 } from 'lucide-react';
+import { Zap, Brain, Activity, Globe, Sparkles, Github, ExternalLink, Send, Loader2 } from 'lucide-react';
 
 function EmergencyInput() {
   const [query, setQuery] = useState('');
@@ -47,7 +47,7 @@ function EmergencyInput() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-2">What's happening?</label>
+        <label className="block text-sm font-medium text-gray-300 mb-2">What&apos;s happening?</label>
         <textarea
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -71,7 +71,7 @@ function EmergencyInput() {
         ) : (
           <>
             <Send className="w-5 h-5" />
-            <span>Analyze Emergency</span>
+            <span>Analyze Simulated Situation</span>
           </>
         )}
       </button>
@@ -99,7 +99,7 @@ function EmergencyInput() {
           className="px-4 py-3 bg-nvidia-lightGray hover:bg-nvidia-gray border border-nvidia-green/20 hover:border-nvidia-green/40 rounded-xl text-sm text-gray-300 transition-all text-left"
         >
           <div className="font-semibold text-white mb-1">💨 Example: Fire/Smoke</div>
-          "I see smoke coming from the building..."
+          &quot;I see smoke coming from the building...&quot;
         </button>
         <button
           type="button"
@@ -110,7 +110,7 @@ function EmergencyInput() {
           className="px-4 py-3 bg-nvidia-lightGray hover:bg-nvidia-gray border border-nvidia-green/20 hover:border-nvidia-green/40 rounded-xl text-sm text-gray-300 transition-all text-left"
         >
           <div className="font-semibold text-white mb-1">🌪️ Example: Storm</div>
-          "Heavy winds and flooding in the area..."
+          &quot;Heavy winds and flooding in the area...&quot;
         </button>
       </div>
     </form>
@@ -133,16 +133,13 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-nvidia-green">CrisisVision</h1>
-                <p className="text-xs text-gray-400">AI-Powered Emergency Response</p>
+                <p className="text-xs text-gray-400">AI-powered emergency-response prototype</p>
               </div>
             </div>
             
             <div className="flex items-center gap-4">
-              <a href="https://github.com" target="_blank" className="text-gray-400 hover:text-nvidia-green transition-colors">
+              <a href="https://github.com/aldridge-fonseca/Nvidia-Hackathon" target="_blank" rel="noreferrer" className="text-gray-400 hover:text-nvidia-green transition-colors" aria-label="CrisisVision GitHub repository">
                 <Github className="w-5 h-5" />
-              </a>
-              <a href="https://linkedin.com" target="_blank" className="text-gray-400 hover:text-nvidia-green transition-colors">
-                <Linkedin className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -171,20 +168,20 @@ export default function Home() {
           {/* Main Headline */}
           <h1 className="text-6xl md:text-8xl font-black mb-8 leading-tight">
             <span className="bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">
-              Saving Lives with
+              Coordinating
             </span>
             <br />
             <span className="bg-gradient-to-r from-nvidia-green via-green-400 to-nvidia-green bg-clip-text text-transparent animate-pulse">
-              AI Intelligence
+              Emergency Information
             </span>
           </h1>
           
           <p className="text-2xl md:text-3xl text-gray-300 max-w-4xl mx-auto mb-6 font-light leading-relaxed">
-            Real-time emergency response orchestration powered by NVIDIA NIM, analyzing 6 data sources simultaneously to deliver life-saving guidance in seconds.
+Prototype emergency-response orchestration powered by NVIDIA NIM, combining five mock intelligence services with a two-stage AI workflow.
           </p>
           
           <p className="text-lg text-gray-500 max-w-3xl mx-auto mb-12">
-            Multi-agent AI system leveraging RAG, real-time intelligence from weather, maps, news, social media, and emergency protocols.
+A hackathon prototype exploring how weather, maps, news, social, resource, and emergency-procedure data could be presented as clearer triage guidance.
           </p>
           
           {/* Emergency Input Section */}
@@ -195,11 +192,28 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="bg-gradient-to-br from-nvidia-lightGray to-nvidia-gray border border-nvidia-green/30 rounded-2xl p-8 shadow-2xl"
             >
-              <h2 className="text-2xl font-bold text-white mb-4 text-center">Describe Your Emergency Situation</h2>
-              <p className="text-gray-400 text-center mb-6">Enter what you're seeing or experiencing, and our AI will analyze the situation</p>
+              <h2 className="text-2xl font-bold text-white mb-4 text-center">Describe a Simulated Emergency Situation</h2>
+              <p className="text-gray-400 text-center mb-6">Enter a simulated situation for the prototype to analyze. In a real emergency, contact local emergency services immediately.</p>
               
               <EmergencyInput />
             </motion.div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto -mt-8 mb-16">
+            <Link
+              href="/scenario/false-alarm"
+              className="bg-nvidia-lightGray border border-nvidia-green/20 hover:border-nvidia-green/50 rounded-xl p-5 transition-all"
+            >
+              <div className="font-semibold text-nvidia-green mb-1">Scripted false-alarm walkthrough</div>
+              <p className="text-sm text-gray-400">Watch the prototype assess a smoke-report false alarm.</p>
+            </Link>
+            <Link
+              href="/scenario/real-emergency"
+              className="bg-nvidia-lightGray border border-red-500/20 hover:border-red-500/50 rounded-xl p-5 transition-all"
+            >
+              <div className="font-semibold text-red-400 mb-1">Scripted emergency walkthrough</div>
+              <p className="text-sm text-gray-400">Watch the prototype present an evacuation route.</p>
+            </Link>
           </div>
         </motion.div>
 
@@ -211,10 +225,10 @@ export default function Home() {
           className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto mb-24"
         >
           {[
-            { icon: Brain, value: '6', label: 'AI Data Sources', color: 'from-nvidia-green to-green-400' },
-            { icon: Zap, value: '<5s', label: 'Response Time', color: 'from-green-400 to-nvidia-green' },
-            { icon: Activity, value: '3', label: 'Active Agents', color: 'from-nvidia-green to-green-300' },
-            { icon: Globe, value: '24/7', label: 'Monitoring', color: 'from-green-300 to-nvidia-green' },
+            { icon: Brain, value: '5', label: 'Mock Intelligence Services', color: 'from-nvidia-green to-green-400' },
+            { icon: Zap, value: '2', label: 'LLM Workflow Stages', color: 'from-green-400 to-nvidia-green' },
+            { icon: Activity, value: '3', label: 'Emergency Types', color: 'from-nvidia-green to-green-300' },
+            { icon: Globe, value: '2', label: 'Scripted Walkthroughs', color: 'from-green-300 to-nvidia-green' },
           ].map((stat, index) => (
             <motion.div
               key={index}
@@ -245,17 +259,17 @@ export default function Home() {
         >
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-white mb-4">Powered By NVIDIA Technology</h2>
-            <p className="text-gray-400 text-lg">Advanced AI models and infrastructure for real-time crisis response</p>
+            <p className="text-gray-400 text-lg">Technology used in the working prototype</p>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {[
-              { name: 'NVIDIA NIM', desc: 'Inference Microservices' },
-              { name: 'Nemotron-Nano-9B', desc: 'Small Language Model' },
-              { name: 'Llama-3.3-Nemotron-49B', desc: 'Large Language Model' },
-              { name: 'NeMo Retriever', desc: 'RAG Framework' },
-              { name: 'FAISS Vector DB', desc: 'Similarity Search' },
-              { name: 'Multi-Agent Orchestration', desc: 'Intelligent Coordination' },
+              { name: 'NVIDIA NIM', desc: 'Hosted model inference' },
+              { name: 'Nemotron Mini 4B Instruct', desc: 'Fast triage model' },
+              { name: 'Nemotron 4 340B Instruct', desc: 'Detailed response model' },
+              { name: 'FastAPI', desc: 'Backend orchestration' },
+              { name: 'Next.js', desc: 'Demo web interface' },
+              { name: 'Docker Compose', desc: 'Local service orchestration' },
             ].map((tech, index) => (
               <motion.div
                 key={index}
@@ -293,7 +307,7 @@ export default function Home() {
               <div className="px-4 py-2 bg-nvidia-lightGray border border-nvidia-green/30 rounded-lg">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-nvidia-green rounded-full animate-pulse"></div>
-                  <span className="text-sm text-gray-400">System Operational</span>
+                  <span className="text-sm text-gray-400">Prototype Demo</span>
                 </div>
               </div>
             </div>

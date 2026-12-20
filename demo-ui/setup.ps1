@@ -11,7 +11,7 @@ if (-not (Test-Path "package.json")) {
 
 # Install dependencies
 Write-Host "📦 Installing dependencies..." -ForegroundColor Cyan
-npm install
+npm ci
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Failed to install dependencies" -ForegroundColor Red

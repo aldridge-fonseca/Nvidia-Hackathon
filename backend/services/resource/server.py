@@ -1,8 +1,8 @@
 from fastapi import FastAPI, Query
-from typing import Literal, Dict, Any, List
+from typing import Literal, Dict, Any
 import uvicorn
 
-app = FastAPI(title="Resource MCP Server", version="1.0.0")
+app = FastAPI(title="Resource Intelligence Service", version="1.0.0")
 
 EmergencyType = Literal["fire", "hurricane", "flood", "none"]
 

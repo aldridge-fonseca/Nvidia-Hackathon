@@ -1,6 +1,8 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Literal, Optional, List, Dict, Any
+from typing import Literal, Dict, Any
+import asyncio
 import httpx
 import json
 import os
@@ -16,14 +18,30 @@ import uvicorn
 
 app = FastAPI(
     title="CrisisVision Orchestrator",
-    description="AI-powered emergency response coordination system",
+    description="AI-powered emergency response coordination prototype",
     version="1.0.0"
+)
+
+# Browser access is limited to local frontend origins by default.
+# Set CORS_ORIGINS as a comma-separated list for additional trusted origins.
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 
-MCP_SERVICES = {
+INTELLIGENCE_SERVICES = {
     "weather": os.getenv("WEATHER_SERVICE_URL", "http://weather:8001"),
     "maps": os.getenv("MAPS_SERVICE_URL", "http://maps:8002"),
     "news": os.getenv("NEWS_SERVICE_URL", "http://news:8003"),
@@ -44,7 +62,7 @@ def root():
         "service": "CrisisVision Orchestrator",
         "version": "1.0.0",
         "status": "operational",
-        "mcp_services": len(MCP_SERVICES)
+        "intelligence_services": len(INTELLIGENCE_SERVICES)
     }
 
 
@@ -52,16 +70,16 @@ def root():
 def health_check():
     return {
         "status": "healthy",
-        "services": MCP_SERVICES
+        "services": INTELLIGENCE_SERVICES
     }
 
 
-async def query_mcp_service(service_name: str, endpoint: str, params: dict) -> dict:
+async def query_intelligence_service(service_name: str, endpoint: str, params: dict) -> dict:
     """
-    Query an MCP service and return the response.
+    Query an intelligence service and return the response.
     """
     try:
-        base_url = MCP_SERVICES.get(service_name)
+        base_url = INTELLIGENCE_SERVICES.get(service_name)
         if not base_url:
             return {"error": f"Service {service_name} not configured"}
         
@@ -77,19 +95,21 @@ async def query_mcp_service(service_name: str, endpoint: str, params: dict) -> d
 
 async def gather_intelligence(location: str, emergency_type: str) -> Dict[str, Any]:
     """
-    Query all MCP services in parallel and gather intelligence data.
+    Query all intelligence services in parallel and gather intelligence data.
     """
     params = {
         "location": location,
         "emergency_type": emergency_type
     }
     
-    weather_data = await query_mcp_service("weather", "/weather", params)
-    maps_data = await query_mcp_service("maps", "/location", params)
-    news_data = await query_mcp_service("news", "/news", params)
-    social_data = await query_mcp_service("social", "/social", params)
-    resource_data = await query_mcp_service("resource", "/resources", params)
-    
+    weather_data, maps_data, news_data, social_data, resource_data = await asyncio.gather(
+        query_intelligence_service("weather", "/weather", params),
+        query_intelligence_service("maps", "/location", params),
+        query_intelligence_service("news", "/news", params),
+        query_intelligence_service("social", "/social", params),
+        query_intelligence_service("resource", "/resources", params)
+    )
+
     return {
         "weather": weather_data,
         "maps": maps_data,
@@ -99,14 +119,14 @@ async def gather_intelligence(location: str, emergency_type: str) -> Dict[str, A
     }
 
 
-def call_nvidia_llm(system_prompt: str, user_prompt: str, model: str = None) -> str:
+def call_nvidia_llm(system_prompt: str, user_prompt: str, model: str | None = None) -> str:
     """
     Call NVIDIA NIM API for LLM inference.
     
     Args:
         system_prompt: System instructions for the LLM
         user_prompt: User query and context
-        model: Optional model override (defaults to env var or nemotron-4-340b)
+        model: Optional model override (defaults to RESPONSE_MODEL)
     """
     if not NVIDIA_API_KEY:
         raise HTTPException(
@@ -115,7 +135,7 @@ def call_nvidia_llm(system_prompt: str, user_prompt: str, model: str = None) -> 
         )
     
     # Use provided model, or fall back to env var, or use default
-    llm_model = model or os.getenv("LLM_MODEL", "nvidia/nemotron-4-340b-instruct")
+    llm_model = model or os.getenv("RESPONSE_MODEL", "nvidia/nemotron-4-340b-instruct")
     
     try:
         response = httpx.post(
@@ -185,7 +205,7 @@ async def analyze_situation(request: AnalysisRequest) -> dict:
     2. Large response model generates detailed guidance
     """
     
-    # Gather intelligence from all MCP agents
+    # Gather intelligence from all intelligence services
     intelligence_data = await gather_intelligence(
         request.location,
         request.emergency_type

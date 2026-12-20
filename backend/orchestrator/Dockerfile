@@ -9,7 +9,7 @@ RUN apt-get update \
 	&& rm -rf /var/lib/apt/lists/* \
 	&& pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY main.py prompts.py knowledge.py ./
 
 EXPOSE 8000
 

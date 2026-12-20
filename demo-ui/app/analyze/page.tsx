@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ArrowLeft, CheckCircle, Cloud, Map, Newspaper, 
-  Users, Phone, Database, Brain, AlertTriangle, 
+import {
+  ArrowLeft, CheckCircle, Cloud, Map, Newspaper,
+  Users, Phone, Brain, AlertTriangle,
   MapPin, Shield, Loader2, Activity, TrendingUp,
   Navigation, Home, Clock, Phone as PhoneIcon
 } from 'lucide-react';
@@ -51,6 +51,20 @@ const agentInfo = [
   { id: 'resource', icon: Phone, name: 'Resource', color: 'from-yellow-500 to-orange-500' },
 ];
 
+function detectEmergencyType(query: string): string {
+  const lowerQuery = query.toLowerCase();
+  if (lowerQuery.includes('fire') || lowerQuery.includes('smoke') || lowerQuery.includes('burn')) {
+    return 'fire';
+  }
+  if (lowerQuery.includes('hurricane') || lowerQuery.includes('storm') || lowerQuery.includes('wind')) {
+    return 'hurricane';
+  }
+  if (lowerQuery.includes('flood') || lowerQuery.includes('water') || lowerQuery.includes('rain')) {
+    return 'flood';
+  }
+  return 'none';
+}
+
 export default function AnalyzePage() {
   const router = useRouter();
   const [query, setQuery] = useState('');
@@ -60,44 +74,11 @@ export default function AnalyzePage() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    // Get query and location from sessionStorage
-    const storedQuery = sessionStorage.getItem('emergencyQuery');
-    const storedLocation = sessionStorage.getItem('emergencyLocation');
-
-    if (!storedQuery || !storedLocation) {
-      router.push('/');
-      return;
-    }
-
-    setQuery(storedQuery);
-    setLocation(storedLocation);
-
-    // Simulate agent execution
-    const agentInterval = setInterval(() => {
-      setCurrentAgent((prev) => {
-        if (prev < agentInfo.length - 1) {
-          return prev + 1;
-        } else {
-          clearInterval(agentInterval);
-          return prev;
-        }
-      });
-    }, 800);
-
-    // Call the backend API
-    analyzeEmergency(storedQuery, storedLocation);
-
-    return () => clearInterval(agentInterval);
-  }, [router]);
-
-  const analyzeEmergency = async (userQuery: string, userLocation: string) => {
+  const analyzeEmergency = useCallback(async (userQuery: string, userLocation: string) => {
     try {
-      // Determine emergency type from query
       const emergencyType = detectEmergencyType(userQuery);
-
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-  const response = await fetch(`${apiBase}/analyze`, {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const response = await fetch(`${apiBase}/analyze`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -114,31 +95,47 @@ export default function AnalyzePage() {
       }
 
       const data = await response.json();
-      
+
       // Wait for all agents to finish animating
       setTimeout(() => {
         setResult(data);
         setLoading(false);
       }, agentInfo.length * 800 + 1000);
-
     } catch (err) {
       console.error('API Error:', err);
       setError('Failed to analyze situation. Please make sure the backend is running.');
       setLoading(false);
     }
-  };
+  }, []);
 
-  const detectEmergencyType = (query: string): string => {
-    const lowerQuery = query.toLowerCase();
-    if (lowerQuery.includes('fire') || lowerQuery.includes('smoke') || lowerQuery.includes('burn')) {
-      return 'fire';
-    } else if (lowerQuery.includes('hurricane') || lowerQuery.includes('storm') || lowerQuery.includes('wind')) {
-      return 'hurricane';
-    } else if (lowerQuery.includes('flood') || lowerQuery.includes('water') || lowerQuery.includes('rain')) {
-      return 'flood';
+  useEffect(() => {
+    const storedQuery = sessionStorage.getItem('emergencyQuery');
+    const storedLocation = sessionStorage.getItem('emergencyLocation');
+
+    if (!storedQuery || !storedLocation) {
+      router.push('/');
+      return;
     }
-    return 'none';
-  };
+
+    setQuery(storedQuery);
+    setLocation(storedLocation);
+
+    // Simulate agent execution
+    const agentInterval = setInterval(() => {
+      setCurrentAgent((prev) => {
+        if (prev < agentInfo.length - 1) {
+          return prev + 1;
+        }
+
+        clearInterval(agentInterval);
+        return prev;
+      });
+    }, 800);
+
+    analyzeEmergency(storedQuery, storedLocation);
+
+    return () => clearInterval(agentInterval);
+  }, [router, analyzeEmergency]);
 
   const isEmergency = result?.is_emergency || false;
   const severityColor = isEmergency ? 'from-red-600 to-red-700' : 'from-nvidia-green to-green-400';
@@ -187,7 +184,7 @@ export default function AnalyzePage() {
             <Brain className="w-7 h-7 text-nvidia-green" />
             AI Agents Gathering Intelligence
           </h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {agentInfo.map((agent, index) => {
               const Icon = agent.icon;
@@ -258,7 +255,7 @@ export default function AnalyzePage() {
                 <h3 className="font-bold text-red-500 mb-2">Analysis Failed</h3>
                 <p className="text-gray-300">{error}</p>
                 <p className="text-sm text-gray-400 mt-2">
-                  Make sure the backend is running: <code className="bg-black/30 px-2 py-1 rounded">cd backend && ./start.ps1</code>
+                  Make sure the backend is running: <code className="bg-black/30 px-2 py-1 rounded">cd backend && docker compose up -d</code>
                 </p>
               </div>
             </div>

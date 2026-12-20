@@ -2,7 +2,7 @@ from fastapi import FastAPI, Query
 from typing import Literal, Dict, Any
 import uvicorn
 
-app = FastAPI(title="Weather MCP Server", version="1.0.0")
+app = FastAPI(title="Weather Intelligence Service", version="1.0.0")
 
 EmergencyType = Literal["fire", "hurricane", "flood", "none"]
 

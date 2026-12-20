@@ -17,7 +17,7 @@ fi
 
 source .env
 
-if [ -z "$NVIDIA_API_KEY" ] || [ "$NVIDIA_API_KEY" = "your_nvidia_api_key_here" ]; then
+if [ -z "$NVIDIA_API_KEY" ]; then
     echo "❌ NVIDIA_API_KEY not set in .env file"
     echo "   Please edit .env and add your actual API key"
     exit 1
@@ -27,11 +27,11 @@ echo "✅ Environment configured"
 echo ""
 
 echo "🐳 Building Docker containers..."
-docker-compose build
+docker compose build
 
 echo ""
 echo "🚀 Starting all services..."
-docker-compose up -d
+docker compose up -d
 
 echo ""
 echo "⏳ Waiting for services to be ready..."
@@ -59,18 +59,18 @@ echo ""
 echo "📚 Available endpoints:"
 echo "   - Orchestrator API: http://localhost:8000"
 echo "   - API Documentation: http://localhost:8000/docs"
-echo "   - Weather MCP: http://localhost:8001"
-echo "   - Maps MCP: http://localhost:8002"
-echo "   - News MCP: http://localhost:8003"
-echo "   - Social MCP: http://localhost:8004"
-echo "   - Resource MCP: http://localhost:8005"
+echo "   - Weather service: http://localhost:8001"
+echo "   - Maps service: http://localhost:8002"
+echo "   - News service: http://localhost:8003"
+echo "   - Social service: http://localhost:8004"
+echo "   - Resource service: http://localhost:8005"
 echo ""
 echo "🧪 Test the system:"
 echo "   curl http://localhost:8000/test -X POST \\"
 echo "     -H 'Content-Type: application/json' \\"
 echo "     -d '{\"scenario\": \"Fire alarm\", \"location\": \"Library\", \"emergency_type\": \"fire\"}'"
 echo ""
-echo "📖 See TESTING.md for more test commands"
+echo "📖 See ../docs/backend-testing.md for more test commands"
 echo ""
-echo "🛑 To stop all services: docker-compose down"
-echo "📋 To view logs: docker-compose logs -f"
+echo "🛑 To stop all services: docker compose down"
+echo "📋 To view logs: docker compose logs -f"
